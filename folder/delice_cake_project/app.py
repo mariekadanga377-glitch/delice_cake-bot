@@ -1,77 +1,67 @@
-from flask import Flask, request, render_template_string
-from twilio.twiml.messaging_response import MessagingResponse
+from flask import Flask, render_template_string
 
 app = Flask(__name__)
 
-# 🤖 Assistant IA simple
-def assistant(msg):
-    msg = msg.lower()
-
-    if "bonjour" in msg or "salut" in msg:
-        return "Bonjour 😊 bienvenue chez Délice Cake 🍰"
-
-    elif "prix" in msg:
-        return "🍰 Prix:\n- Petit: 1000 FC\n- Moyen: 3000 FC\n- Grand: 5000 FC"
-
-    elif "commande" in msg:
-        return "📦 Envoie : type + taille + date 📅"
-
-    elif "livraison" in msg:
-        return "🚚 Livraison disponible à Kinshasa"
-
-    elif "contact" in msg:
-        return "📞 WhatsApp: +243 XXX XXX XXX"
-
-    elif "merci" in msg:
-        return "🙏 Avec plaisir 😊"
-
-    else:
-        return "🤖 Je peux aider avec : prix, commande, livraison, contact"
-
-# 🌐 SITE WEB
 HTML = """
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Délice Cake AI</title>
+    <title>Délice Cake 🍰</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #fff5f5;
+        }
+        h1 {
+            color: #d63384;
+        }
+        .gallery img {
+            width: 250px;
+            margin: 10px;
+            border-radius: 15px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #25D366;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
 </head>
 <body>
-    <h1>🍰 Délice Cake Assistant</h1>
 
-    <form method="POST">
-        <input name="message" placeholder="Écris ici..." />
-        <button type="submit">Envoyer</button>
-    </form>
+    <h1>🍰 Délice Cake</h1>
+    <p>Gâteaux faits maison pour toutes vos occasions 🎉</p>
 
-    {% if response %}
-        <h3>🤖 Réponse :</h3>
-        <p>{{ response }}</p>
-    {% endif %}
+    <h2>📸 Nos créations</h2>
+
+    <div class="gallery">
+        <img src="/static/images/cake1.jpg">
+        <img src="/static/images/cake2.jpg">
+        <img src="/static/images/cupcake1.jpg">
+    </div>
+
+    <h2>📋 Services</h2>
+    <p>✔ Gâteaux d’anniversaire</p>
+    <p>✔ Mariage</p>
+    <p>✔ Cupcakes personnalisés</p>
+
+    <h2>📱 Commander</h2>
+    <a class="btn" href="https://wa.me/243000000000" target="_blank">
+        Commander sur WhatsApp
+    </a>
+
 </body>
 </html>
 """
 
-@app.route("/", methods=["GET", "POST"])
+@app.route("/")
 def home():
-    response = None
-    if request.method == "POST":
-        msg = request.form["message"]
-        response = assistant(msg)
-
-    return render_template_string(HTML, response=response)
-
-# 📱 WHATSAPP BOT
-@app.route("/whatsapp", methods=["POST"])
-def whatsapp():
-    msg = request.form.get("Body")
-
-    reply = assistant(msg)
-
-    response = MessagingResponse()
-    response.message(reply)
-
-    return str(response)
-
+    return render_template_string(HTML)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=10000)
